@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Reset 30">
 <meta name="theme-color" content="#d63a72">
 <title>Reset 30 tracker</title>
-<meta name="claude:search" content="A 30-day personal reset tracker for daily habits: sleep and wake times, deep work hours, phone curfew, mindless scrolling, energy and a one-line journal. It counts yoga and pilates sessions against weekly targets, shows a 30-day progress grid, a weekly review and an energy gainer and drainer audit. Colour themes and accent colour can be customised. Similar to a habit tracker or bullet journal.">
+<meta name="claude:search" content="A 30-day personal reset tracker for daily habits: sleep and wake times, deep work hours, phone curfew, mindless scrolling, energy and a one-line journal. It has a yoga and pilates class journal with studio, class type, teacher and time, counts sessions against weekly targets, shows a 30-day progress grid, a weekly review and an energy gainer and drainer audit. Colour themes and accent colour can be customised. Similar to a habit tracker or bullet journal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Outfit:wght@600;800&family=Syne:wght@700;800&family=Lora:wght@600&display=swap">
 <style>
@@ -95,7 +95,8 @@ header .sub{font-size:17px;opacity:.92;margin-top:8px}
     <div class="full"><label>Deep work (hours)</label>
      <div class="step"><button class="ib" id="dwm" aria-label="Less deep work">−</button><b id="dw">0</b><button class="ib" id="dwp" aria-label="More deep work">+</button></div></div>
     <div class="full"><label>Movement</label>
-     <div class="tg" id="move"><button data-k="yoga" aria-pressed="false">Yoga</button><button class="p" data-k="pilates" aria-pressed="false">Pilates</button><button data-k="other" aria-pressed="false">Other workout</button></div></div>
+     <div class="tg" id="move"><button data-k="yoga" aria-pressed="false">Yoga</button><button class="p" data-k="pilates" aria-pressed="false">Pilates</button><button data-k="other" aria-pressed="false">Other workout</button></div>
+     <button type="button" class="tday" id="logcls" style="margin-top:8px">+ Add class details</button></div>
     <div class="full"><label>Habits</label>
      <div class="tg" id="habits"><button data-k="phone" aria-pressed="false">Phone away by 21:00</button><button data-k="noscroll" aria-pressed="false">No mindless scrolling</button></div></div>
     <div class="full"><label>Energy</label>
@@ -149,6 +150,75 @@ header .sub{font-size:17px;opacity:.92;margin-top:8px}
   <h2>All 30 days</h2>
   <p class="mut" style="margin-top:-6px">Darker means more of your daily habits done. Dark dots mark yoga, coloured dots pilates. Tap a day to edit it.</p>
   <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<style>
+.jr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.kind{display:flex;gap:8px;margin-bottom:14px}
+.kind button{flex:1;background:var(--bg);border:1px solid var(--line);font-weight:700}
+.kind button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.kind button.p[aria-pressed=true]{background:var(--ac2);border-color:var(--ac2)}
+.act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.act button{padding:0 18px;font-weight:700}
+.act .pri{background:var(--ac);color:var(--on)}
+.act .sec{background:var(--bg);border:1px solid var(--line)}
+.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.tot div{background:var(--bg);border-radius:14px;padding:10px 12px}
+.tot b{display:block;font-family:var(--hf);font-size:28px;line-height:1.1}
+.tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.tops h3{font-size:16px;margin-bottom:6px}
+.bar{font-size:14px;margin-bottom:6px}
+.bar>span{display:flex;justify-content:space-between;gap:6px}
+.bar>span>span{overflow-wrap:anywhere}
+.bar i{display:block;height:6px;border-radius:4px;background:var(--ac);margin-top:3px}
+.sess{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sess li{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;background:var(--bg);border-radius:14px;padding:12px 6px 12px 0;overflow:hidden}
+.sess li>i{background:var(--ac);border-radius:0 4px 4px 0}
+.sess li.p>i{background:var(--ac2)}
+.sess .t{font-weight:700;overflow-wrap:anywhere}
+.sess .m{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.sess .b{display:flex;flex-direction:column}
+.sess .b button{min-height:40px;padding:0 10px;font-size:14px;font-weight:600;color:var(--mut)}
+@media(max-width:900px){.jr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tops{grid-template-columns:minmax(0,1fr)}.tot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" style="padding-top:0" id="journal">
+ <div class="wrap">
+  <h2>Yoga and pilates journal</h2>
+  <p class="mut" style="margin-top:-6px">Log every class: where, what style, who taught it and when. Every field is free text. Names you've typed before pop up as suggestions, so you type less.</p>
+  <div class="jr">
+   <form class="card" id="sf">
+    <h3 id="sfh" style="font-size:20px;margin-bottom:12px">Log a class</h3>
+    <div class="kind" id="skind"><button type="button" data-k="yoga" aria-pressed="true">Yoga</button><button type="button" class="p" data-k="pilates" aria-pressed="false">Pilates</button></div>
+    <div class="fields">
+     <div><label for="sdate">Date</label><input type="date" id="sdate"></div>
+     <div><label for="stime">Class time</label><input type="time" id="stime"></div>
+     <div class="full"><label for="sstudio">Studio or shala</label><input id="sstudio" list="lstudio" placeholder="Where you practised" autocomplete="off"></div>
+     <div class="full"><label for="scls">Class type</label><input id="scls" list="lcls" placeholder="e.g. Hatha, Vinyasa, Reformer all level" autocomplete="off"></div>
+     <div class="full"><label for="steach">Teacher</label><input id="steach" list="lteach" placeholder="Who taught it" autocomplete="off"></div>
+     <div class="full"><label for="snote">Notes (optional)</label><input id="snote" placeholder="How it felt, poses or moves to remember"></div>
+    </div>
+    <datalist id="lstudio"></datalist><datalist id="lcls"></datalist><datalist id="lteach"></datalist>
+    <div class="act"><button type="submit" class="pri" id="ssave">Add class</button><button type="button" class="sec" id="scancel" hidden>Cancel</button></div>
+    <p class="mut" id="smsg" style="margin:10px 0 0"></p>
+   </form>
+   <div class="card">
+    <div class="tot">
+     <div><span class="mut">Classes</span><b id="tall">0</b></div>
+     <div><span class="mut">Yoga</span><b id="tyo">0</b></div>
+     <div><span class="mut">Pilates</span><b id="tpi">0</b></div>
+     <div><span class="mut">Studios</span><b id="tst">0</b></div>
+    </div>
+    <div class="tops">
+     <div><h3>Studios</h3><div id="topst"></div></div>
+     <div><h3>Class types</h3><div id="topcl"></div></div>
+     <div><h3>Teachers</h3><div id="topte"></div></div>
+    </div>
+    <div class="tg" id="sfilt" style="margin-bottom:12px"><button data-f="all" aria-pressed="true">All</button><button data-f="yoga" aria-pressed="false">Yoga</button><button class="p" data-f="pilates" aria-pressed="false">Pilates</button></div>
+    <ul class="sess" id="slist"></ul>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -241,10 +311,10 @@ const THEMES={
  mono:{name:'Mono',hf:"'Outfit'",bg:['#ffffff','#0d0d0d'],card:['#f5f5f5','#1a1a1a'],ink:['#111111','#f2f2f2'],mut:['#666666','#a3a3a3'],line:['#e2e2e2','#2e2e2e'],ac:['#111111','#f2f2f2'],ac2:['#ff4a1c','#ff6a40']}
 };
 const DEF={theme:'lotus',accent:null,accent2:null,start:'2026-12-14',goal:2,yoga:2,pilates:1,mission:'',target:''};
-let S={settings:{...DEF},days:{},audit:[],reviews:{}};
+let S={settings:{...DEF},days:{},audit:[],reviews:{},sessions:[]};
 let db=null,uid=null,online=false;
 const LK='reset30-v1';
-try{const raw=localStorage.getItem(LK);if(raw){const o=JSON.parse(raw);S={settings:{...DEF,...(o.settings||{})},days:o.days||{},audit:o.audit||[],reviews:o.reviews||{}}}}catch(e){}
+try{const raw=localStorage.getItem(LK);if(raw){const o=JSON.parse(raw);S={settings:{...DEF,...(o.settings||{})},days:o.days||{},audit:o.audit||[],reviews:o.reviews||{},sessions:Array.isArray(o.sessions)?o.sessions:[]}}}catch(e){}
 
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -292,6 +362,7 @@ const saveDay=k=>save('d-'+k,()=>S.days[k]||{});
 const saveSettings=()=>save('settings',()=>S.settings);
 const saveAudit=()=>save('audit',()=>({items:S.audit}));
 const saveReviews=()=>save('reviews',()=>S.reviews);
+const saveSessions=()=>save('sessions',()=>({items:S.sessions}));
 function setSync(t){$('sync').textContent=t}
 
 /* header */
@@ -340,7 +411,8 @@ function renderWeek(){
  const w=Math.max(0,Math.min(4,Math.floor(idx(cur)/7))),ds=weekDays(w),vs=ds.map(d=>day(key(d)));
  $('wklabel').textContent=`Week ${w+1}`+(ds.some(d=>key(d)===key(new Date()))?' · this week':'');
  $('wkdates').textContent=`${nice(ds[0])} – ${nice(ds[ds.length-1])}`;
- const y=vs.filter(v=>v.yoga).length,p=vs.filter(v=>v.pilates).length,ty=+S.settings.yoga||0,tp=+S.settings.pilates||0;
+ const cnt=kind=>ds.reduce((a,d)=>{const k=key(d);return a+Math.max(S.sessions.filter(s=>s.date===k&&s.kind===kind).length,day(k)[kind]?1:0)},0);
+ const y=cnt('yoga'),p=cnt('pilates'),ty=+S.settings.yoga||0,tp=+S.settings.pilates||0;
  $('yn').textContent=`${y} / ${ty}`;$('pn').textContent=`${p} / ${tp}`;
  dots($('yd'),y,ty);dots($('pd'),p,tp);
  $('yok').textContent=y>=ty&&ty?'Target hit':'';$('pok').textContent=p>=tp&&tp?'Target hit':'';
@@ -399,13 +471,47 @@ $('pt').addEventListener('change',e=>{setS('pilates',Math.max(0,Math.round(+e.ta
 $('copyb').addEventListener('click',async()=>{const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);$('bkmsg').textContent='Backup copied'}catch(e){$('backup').value=j;$('backup').select();$('bkmsg').textContent='Copy the text in the box'}});
 $('restoreb').addEventListener('click',()=>{
  try{const o=JSON.parse($('backup').value);if(!o||typeof o!=='object'||!o.days)throw 0;
-  S={settings:{...DEF,...(o.settings||{})},days:o.days||{},audit:Array.isArray(o.audit)?o.audit:[],reviews:o.reviews||{}};
-  saveLocal();if(online){saveSettings();saveAudit();saveReviews();Object.keys(S.days).forEach(saveDay)}
+  S={settings:{...DEF,...(o.settings||{})},days:o.days||{},audit:Array.isArray(o.audit)?o.audit:[],reviews:o.reviews||{},sessions:Array.isArray(o.sessions)?o.sessions:[]};
+  saveLocal();if(online){saveSettings();saveAudit();saveReviews();saveSessions();Object.keys(S.days).forEach(saveDay)}
   renderAll();$('bkmsg').textContent='Restored';$('backup').value=''}
  catch(e){$('bkmsg').textContent='That does not look like a backup'}
 });
 
-function renderAll(){applyTheme();renderHead();renderToday();renderWeek();renderGrid();renderReviews();renderAudit();renderSettings()}
+/* journal */
+let skind='yoga',sedit=null,sfilt='all';
+const uniq=(f,kind)=>{const m=new Map();for(const s of S.sessions){if(kind&&s.kind!==kind)continue;const v=(s[f]||'').trim();if(!v)continue;const k=v.toLowerCase();const e=m.get(k)||{v,n:0};e.n++;m.set(k,e)}return [...m.values()].sort((a,b)=>b.n-a.n)};
+function fillLists(){const o=a=>a.map(e=>`<option value="${esc(e.v)}"></option>`).join('');$('lstudio').innerHTML=o(uniq('studio'));$('lcls').innerHTML=o(uniq('cls',skind));$('lteach').innerHTML=o(uniq('teacher'))}
+function setKind(k){skind=k;$('skind').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));fillLists()}
+function resetForm(){sedit=null;$('sf').reset();$('sdate').value=key(new Date());$('sfh').textContent='Log a class';$('ssave').textContent='Add class';$('scancel').hidden=true;setKind(skind)}
+function bars(el,a){const top=a.slice(0,5),mx=top[0]?top[0].n:1;el.innerHTML=top.map(e=>`<div class="bar"><span><span>${esc(e.v)}</span><b>${e.n}</b></span><i style="width:${e.n/mx*100}%"></i></div>`).join('')||'<p class="mut" style="margin:0">Nothing yet</p>'}
+function renderSessions(){
+ const all=S.sessions;
+ $('tall').textContent=all.length;$('tyo').textContent=all.filter(s=>s.kind==='yoga').length;$('tpi').textContent=all.filter(s=>s.kind==='pilates').length;
+ const st=uniq('studio');$('tst').textContent=st.length;bars($('topst'),st);bars($('topcl'),uniq('cls'));bars($('topte'),uniq('teacher'));
+ const l=all.filter(s=>sfilt==='all'||s.kind===sfilt).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
+ $('slist').innerHTML=l.map(s=>`<li class="${s.kind==='pilates'?'p':''}"><i></i><div><div class="t">${esc(s.cls||(s.kind==='yoga'?'Yoga':'Pilates'))}${s.studio?' · '+esc(s.studio):''}</div><div class="m">${esc(nice(parse(s.date)))}${s.time?' · '+esc(s.time):''}${s.teacher?' · with '+esc(s.teacher):''}</div>${s.note?`<div class="m">${esc(s.note)}</div>`:''}</div><div class="b"><button data-e="${esc(s.id)}">Edit</button><button data-d="${esc(s.id)}">Delete</button></div></li>`).join('')||'<li class="mut" style="display:block;padding:14px">No classes logged yet. Add your first one with the form.</li>';
+ fillLists();
+}
+$('skind').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
+$('scancel').addEventListener('click',()=>{resetForm();$('smsg').textContent=''});
+$('sf').addEventListener('submit',e=>{e.preventDefault();const d=$('sdate').value;if(!d){$('smsg').textContent='Pick a date first';return}
+ const v={kind:skind,date:d,time:$('stime').value,studio:$('sstudio').value.trim(),cls:$('scls').value.trim(),teacher:$('steach').value.trim(),note:$('snote').value.trim(),at:Date.now()};
+ const was=sedit;
+ if(sedit){const i=S.sessions.findIndex(s=>s.id===sedit);if(i>=0)S.sessions[i]={...S.sessions[i],...v}}
+ else{v.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.sessions.push(v)}
+ if(!day(d)[skind]){S.days[d]={...day(d),[skind]:true,at:Date.now()};saveDay(d)}
+ saveSessions();resetForm();$('smsg').textContent=was?'Changes saved':'Class added';renderSessions();renderToday();renderWeek();renderGrid()});
+$('slist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.e){const s=S.sessions.find(x=>x.id===b.dataset.e);if(!s)return;sedit=s.id;setKind(s.kind);
+  $('sdate').value=s.date;$('stime').value=s.time||'';$('sstudio').value=s.studio||'';$('scls').value=s.cls||'';$('steach').value=s.teacher||'';$('snote').value=s.note||'';
+  $('sfh').textContent='Edit class';$('ssave').textContent='Save changes';$('scancel').hidden=false;$('smsg').textContent='';$('sf').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(b.dataset.d){if(b.dataset.arm){const id=b.dataset.d;S.sessions=S.sessions.filter(x=>x.id!==id);saveSessions();if(sedit===id)resetForm();renderSessions();renderWeek()}
+  else{b.dataset.arm='1';b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Delete'}},3000)}}});
+$('sfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfilt=b.dataset.f;$('sfilt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSessions()});
+$('logcls').addEventListener('click',()=>{resetForm();$('smsg').textContent='';$('sdate').value=key(cur);const d=day(key(cur));setKind(d.pilates&&!d.yoga?'pilates':'yoga');$('sf').scrollIntoView({behavior:'smooth',block:'start'})});
+
+function renderAll(){applyTheme();renderHead();renderToday();renderWeek();renderGrid();renderReviews();renderAudit();renderSettings();renderSessions()}
+resetForm();
 renderAll();
 setSync('Saved on this device');
 
@@ -426,10 +532,11 @@ setSync('Saved on this device');
     if(n==='settings')S.settings={...DEF,...v};
     else if(n==='audit')S.audit=Array.isArray(v.items)?[...v.items]:[];
     else if(n==='reviews')S.reviews={...v};
+    else if(n==='sessions')S.sessions=Array.isArray(v.items)?v.items.map(x=>({...x})):[];
     else if(n.startsWith('d-')){const k=n.slice(2),l=S.days[k];if(!l||!l.at||(v.at||0)>=l.at)S.days[k]={...v};else saveDay(k)}}
    saveLocal();renderAll();
   }else if(snap.metadata&&snap.metadata.fromCache===false&&(Object.keys(S.days).length||S.settings.mission)){
-   saveSettings();saveAudit();saveReviews();Object.keys(S.days).forEach(saveDay);
+   saveSettings();saveAudit();saveReviews();saveSessions();Object.keys(S.days).forEach(saveDay);
   }
   setSync('Saved to your account · syncs across devices');
  }catch(e){setSync('Saved on this device')}
