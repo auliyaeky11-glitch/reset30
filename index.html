@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reset 30">
+<meta name="theme-color" content="#d63a72">
+<title>Reset 30 tracker</title>
+<meta name="claude:search" content="A 30-day personal reset tracker for daily habits: sleep and wake times, deep work hours, phone curfew, mindless scrolling, energy and a one-line journal. It counts yoga and pilates sessions against weekly targets, shows a 30-day progress grid, a weekly review and an energy gainer and drainer audit. Colour themes and accent colour can be customised. Similar to a habit tracker or bullet journal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Outfit:wght@600;800&family=Syne:wght@700;800&family=Lora:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff0f3,#1f1216);--card:light-dark(#ffffff,#2b1a1f);--ink:light-dark(#2a1218,#fbe9ee);--mut:light-dark(#7d5a63,#c9a3ad);--line:light-dark(#f3d3dc,#46282f);--ac:light-dark(#d63a72,#ff6f9e);--ac2:light-dark(#6b4fe0,#a996ff);--on:#fff;--hf:'Outfit',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Manrope',system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--hf);line-height:1.05;margin:0}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:14px}
+.band{padding-block:clamp(22px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,3vw,26px);border:1px solid var(--line)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{background:var(--ac);color:var(--on);padding-bottom:clamp(60px,9vw,96px)}
+header h1{font-size:clamp(36px,7vw,52px)}
+header .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header .sub{font-size:17px;opacity:.92;margin-top:8px}
+.mission{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:20px}
+.mission input{background:color-mix(in srgb,var(--on) 16%,transparent);border-color:color-mix(in srgb,var(--on) 35%,transparent);color:var(--on)}
+.mission input::placeholder{color:color-mix(in srgb,var(--on) 70%,transparent)}
+.mission label{color:var(--on);opacity:.9}
+.prog{height:10px;border-radius:9px;background:color-mix(in srgb,var(--on) 25%,transparent);margin-top:18px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--on);border-radius:9px;width:0}
+#sync{font-size:13px;opacity:.85}
+@media(max-width:600px){.mission{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band">
+ <div class="wrap">
+  <div class="row">
+   <div>
+    <h1>Reset 30</h1>
+    <div class="sub" id="dayline">Day 1 of 30</div>
+   </div>
+   <div id="sync">Loading your log…</div>
+  </div>
+  <div class="prog"><i id="progbar"></i></div>
+  <div class="mission">
+   <div><label for="mission">My one mission</label><input id="mission" placeholder="Skill, health or wealth: pick one"></div>
+   <div><label for="target">Concrete target</label><input id="target" placeholder="e.g. Finish 1 course and use it in 1 project"></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:calc(-1 * clamp(44px,7vw,72px))}
+.dnav{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.dnav h2{margin:0;flex:1;text-align:center;font-size:clamp(22px,4vw,28px)}
+.ib{width:44px;background:var(--bg);font-size:20px;font-weight:700}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.full{grid-column:1/-1}
+.step{display:flex;align-items:center;gap:8px}
+.step b{flex:1;text-align:center;font-size:26px;font-family:var(--hf)}
+.tg{display:flex;flex-wrap:wrap;gap:8px}
+.tg button{background:var(--bg);border:1px solid var(--line);padding:0 16px;font-weight:600}
+.tg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.tg button.p[aria-pressed=true]{background:var(--ac2);border-color:var(--ac2)}
+.en button{width:44px;padding:0}
+.tday{background:var(--bg);font-weight:600;padding:0 14px;font-size:14px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap top">
+  <div class="card" id="today">
+   <div class="dnav">
+    <button class="ib" id="prev" aria-label="Previous day">‹</button>
+    <h2 id="dlabel">Today</h2>
+    <button class="ib" id="next" aria-label="Next day">›</button>
+   </div>
+   <div class="fields">
+    <div><label for="slept">Slept at (last night)</label><input type="time" id="slept"></div>
+    <div><label for="woke">Woke at</label><input type="time" id="woke"></div>
+    <div class="full"><label>Deep work (hours)</label>
+     <div class="step"><button class="ib" id="dwm" aria-label="Less deep work">−</button><b id="dw">0</b><button class="ib" id="dwp" aria-label="More deep work">+</button></div></div>
+    <div class="full"><label>Movement</label>
+     <div class="tg" id="move"><button data-k="yoga" aria-pressed="false">Yoga</button><button class="p" data-k="pilates" aria-pressed="false">Pilates</button><button data-k="other" aria-pressed="false">Other workout</button></div></div>
+    <div class="full"><label>Habits</label>
+     <div class="tg" id="habits"><button data-k="phone" aria-pressed="false">Phone away by 21:00</button><button data-k="noscroll" aria-pressed="false">No mindless scrolling</button></div></div>
+    <div class="full"><label>Energy</label>
+     <div class="tg en" id="energy"></div></div>
+    <div class="full"><label for="note">One-line journal</label><input id="note" placeholder="What went well, what got in the way"></div>
+   </div>
+   <p style="margin:14px 0 0"><button class="tday" id="gotoday">Jump to today</button></p>
+  </div>
+
+  <style>
+  .wk h3{font-size:20px;margin-bottom:4px}
+  .mv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0}
+  .mv>div{background:var(--bg);border-radius:16px;padding:14px}
+  .mv .n{font-family:var(--hf);font-size:40px;line-height:1}
+  .dots{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--c)}
+  .dots i.f{background:var(--c)}
+  .stat{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .stat b{font-family:var(--hf);font-size:18px}
+  .ok{color:var(--ac);font-weight:700;font-size:14px}
+  </style>
+  <div class="card wk">
+   <h3 id="wklabel">This week</h3>
+   <div class="mut" id="wkdates"></div>
+   <div class="mv">
+    <div style="--c:var(--ac)"><div class="mut">Yoga</div><div class="n" id="yn">0</div><div class="dots" id="yd"></div><div class="ok" id="yok"></div></div>
+    <div style="--c:var(--ac2)"><div class="mut">Pilates</div><div class="n" id="pn">0</div><div class="dots" id="pd"></div><div class="ok" id="pok"></div></div>
+   </div>
+   <div class="stat"><span>Avg deep work</span><b id="sdw">–</b></div>
+   <div class="stat"><span>Phone away by 21:00</span><b id="sph">–</b></div>
+   <div class="stat"><span>No mindless scrolling</span><b id="ssc">–</b></div>
+   <div class="stat"><span>Avg wake time</span><b id="swk">–</b></div>
+   <div class="stat"><span>Avg energy</span><b id="sen">–</b></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.grid button{aspect-ratio:1;background:color-mix(in srgb,var(--ac) var(--p),var(--card));border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;padding:4px}
+.grid button.hi{color:var(--on)}
+.grid button.sel{outline:3px solid var(--ink);outline-offset:1px}
+.grid button.fut{opacity:.5}
+.grid small{font-size:13px;font-weight:600;opacity:.85}
+.grid .d{display:flex;gap:3px;height:8px}
+.grid .d i{width:9px;height:9px;border-radius:50%;background:var(--ink);border:1.5px solid var(--card)}
+.grid .d i.p{background:var(--ac2)}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>All 30 days</h2>
+  <p class="mut" style="margin-top:-6px">Darker means more of your daily habits done. Dark dots mark yoga, coloured dots pilates. Tap a day to edit it.</p>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.rv{display:grid;gap:14px}
+.rv .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.rv .w h3{grid-column:1/-1;font-size:17px}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.add input{flex:1 1 200px}
+.add button{padding:0 16px;font-weight:700;color:var(--on);background:var(--ac)}
+.add button.dr{background:var(--ink);color:var(--card)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cols h3{font-size:17px;margin-bottom:8px}
+.cols ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cols li{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding-left:12px}
+.cols li span{flex:1;overflow-wrap:anywhere}
+.cols li button{width:44px;color:var(--mut)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.rv .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap two">
+  <div class="card">
+   <h2>Weekly review</h2>
+   <p class="mut" style="margin-top:-6px">Every Sunday, 10 minutes: one win, one fix.</p>
+   <div class="rv" id="reviews"></div>
+  </div>
+  <div class="card">
+   <h2>Energy audit</h2>
+   <p class="mut" style="margin-top:-6px">Week 1: after each activity, ask whether it gave you energy or drained it.</p>
+   <form class="add" id="auditf">
+    <input id="auditin" placeholder="Activity, e.g. Morning yoga" aria-label="Activity">
+    <button type="submit" data-t="g">Gainer</button>
+    <button type="submit" data-t="d" class="dr">Drainer</button>
+   </form>
+   <div class="cols">
+    <div><h3>Gainers</h3><ul id="gl"></ul></div>
+    <div><h3>Drainers</h3><ul id="dl"></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:18px}
+.sw button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border:2px solid var(--line);background:var(--bg);text-align:left}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.sw .chips{display:flex;gap:4px}
+.sw .chips i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.sw b{font-weight:700}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+.acc{display:flex;gap:8px;align-items:center}
+.acc input[type=color]{width:56px;height:44px;padding:4px}
+.acc button,.bk button{background:var(--bg);border:1px solid var(--line);padding:0 14px;font-weight:600}
+.bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+footer{padding-bottom:40px}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap card">
+  <h2>Theme and settings</h2>
+  <label>Colour theme</label>
+  <div class="sw" id="themes"></div>
+  <div class="set">
+   <div><label for="accent">Custom accent</label><div class="acc"><input type="color" id="accent"><button id="accreset">Reset</button></div></div>
+   <div><label for="accent2">Pilates colour</label><div class="acc"><input type="color" id="accent2"><button id="acc2reset">Reset</button></div></div>
+   <div><label for="start">Start date</label><input type="date" id="start"></div>
+   <div><label for="goal">Deep work goal (hrs/day)</label><input type="number" id="goal" min="0" max="10" step="0.5" inputmode="decimal"></div>
+   <div><label for="yt">Yoga per week (min)</label><input type="number" id="yt" min="0" max="7" inputmode="numeric"></div>
+   <div><label for="pt">Pilates per week (min)</label><input type="number" id="pt" min="0" max="7" inputmode="numeric"></div>
+  </div>
+  <label for="backup">Backup</label>
+  <p class="mut" style="margin:0 0 8px">Copy a backup of everything, or paste one here and restore it.</p>
+  <textarea id="backup" rows="3" placeholder="Paste a backup here to restore it"></textarea>
+  <div class="bk"><button id="copyb">Copy backup</button><button id="restoreb">Restore from pasted backup</button><span class="mut" id="bkmsg" style="align-self:center"></span></div>
+ </div>
+</section>
+<footer class="band" style="padding-top:0"><div class="wrap mut">Based on a 5-phase reset: cut distractions, one mission, systems, energy audit, then let the results show.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const THEMES={
+ lotus:{name:'Lotus',hf:"'Outfit'",bg:['#fff0f3','#1f1216'],card:['#ffffff','#2b1a1f'],ink:['#2a1218','#fbe9ee'],mut:['#7d5a63','#c9a3ad'],line:['#f3d3dc','#46282f'],ac:['#d63a72','#ff6f9e'],ac2:['#6b4fe0','#a996ff']},
+ sage:{name:'Sage',hf:"'Lora'",bg:['#eef3ea','#121a14'],card:['#ffffff','#1c271e'],ink:['#1d2a1f','#e8f0e6'],mut:['#5d6e5f','#9fb3a2'],line:['#d6e2d2','#2d3d30'],ac:['#4f7d4a','#86b97f'],ac2:['#c4682f','#f0a06b']},
+ ocean:{name:'Ocean',hf:"'Outfit'",bg:['#e6f3f8','#0b1a22'],card:['#ffffff','#12262f'],ink:['#0f2530','#e3f2f8'],mut:['#4f6c78','#93b4c1'],line:['#cbe3ec','#20404c'],ac:['#0f7ea8','#4cc3ea'],ac2:['#e8743b','#ffa06e']},
+ dusk:{name:'Dusk',hf:"'Syne'",bg:['#1a0f1f','#1a0f1f'],card:['#26182c','#26182c'],ink:['#ffffff','#ffffff'],mut:['#b9a6c4','#b9a6c4'],line:['#3a2842','#3a2842'],ac:['#ff8fa3','#ff8fa3'],ac2:['#8f7aa8','#a994c4'],dark:1},
+ citrus:{name:'Citrus',hf:"'Syne'",bg:['#fff8db','#1d1a0c'],card:['#ffffff','#2a2614'],ink:['#231f0b','#fbf5d9'],mut:['#6f6840','#c2b98a'],line:['#f0e4a8','#433c1c'],ac:['#e2541b','#ff7f45'],ac2:['#2f8f6b','#5cc79c']},
+ mono:{name:'Mono',hf:"'Outfit'",bg:['#ffffff','#0d0d0d'],card:['#f5f5f5','#1a1a1a'],ink:['#111111','#f2f2f2'],mut:['#666666','#a3a3a3'],line:['#e2e2e2','#2e2e2e'],ac:['#111111','#f2f2f2'],ac2:['#ff4a1c','#ff6a40']}
+};
+const DEF={theme:'lotus',accent:null,accent2:null,start:'2026-12-14',goal:2,yoga:2,pilates:1,mission:'',target:''};
+let S={settings:{...DEF},days:{},audit:[],reviews:{}};
+let db=null,uid=null,online=false;
+const LK='reset30-v1';
+try{const raw=localStorage.getItem(LK);if(raw){const o=JSON.parse(raw);S={settings:{...DEF,...(o.settings||{})},days:o.days||{},audit:o.audit||[],reviews:o.reviews||{}}}}catch(e){}
+
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const nice=(d,o={weekday:'short',day:'numeric',month:'short'})=>d.toLocaleDateString('en-GB',o);
+const startD=()=>parse(S.settings.start||DEF.start);
+const idx=d=>Math.round((parse(key(d))-startD())/864e5);
+let cur=new Date();
+{const i=idx(cur);if(i<0)cur=startD();else if(i>29)cur=addD(startD(),29)}
+const day=k=>S.days[k]||{};
+const toMin=t=>{if(!t)return null;const [h,m]=t.split(':').map(Number);return h*60+m};
+const fromMin=m=>pad(Math.floor(m/60)%24)+':'+pad(Math.round(m%60));
+
+/* theme */
+function applyTheme(){
+ const t=THEMES[S.settings.theme]||THEMES.lotus,r=document.documentElement.style;
+ for(const k of ['bg','card','ink','mut','line','ac','ac2'])r.setProperty('--'+k,`light-dark(${t[k][0]},${t[k][1]})`);
+ if(S.settings.accent)r.setProperty('--ac',S.settings.accent);
+ if(S.settings.accent2)r.setProperty('--ac2',S.settings.accent2);
+ r.setProperty('--hf',t.hf+',system-ui,sans-serif');
+ const a=S.settings.accent||t.ac[0];
+ r.setProperty('--on',lum(a)>.55?'#111111':'#ffffff');
+ if(t.dark)document.documentElement.style.colorScheme='dark';else document.documentElement.style.colorScheme='';
+ $('accent').value=S.settings.accent||t.ac[0];
+ $('accent2').value=S.settings.accent2||t.ac2[0];
+ $('themes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.settings.theme));
+}
+function lum(h){const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+$('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" aria-pressed="false"><span class="chips"><i style="background:${t.bg[0]}"></i><i style="background:${t.ac[0]}"></i><i style="background:${t.ac2[0]}"></i><i style="background:${t.bg[1]}"></i></span><b style="font-family:${t.hf},sans-serif">${t.name}</b></button>`).join('');
+
+/* saving */
+const timers={};
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+function save(doc,data){
+ saveLocal();
+ if(!online)return;
+ clearTimeout(timers[doc]);
+ timers[doc]=setTimeout(async()=>{
+  try{await db.doc('data/users/'+uid+'/'+doc).set(data());setSync('Saved to your account · syncs across devices')}
+  catch(e){setSync('Could not sync just now · kept on this device')}
+ },600);
+}
+const saveDay=k=>save('d-'+k,()=>S.days[k]||{});
+const saveSettings=()=>save('settings',()=>S.settings);
+const saveAudit=()=>save('audit',()=>({items:S.audit}));
+const saveReviews=()=>save('reviews',()=>S.reviews);
+function setSync(t){$('sync').textContent=t}
+
+/* header */
+function renderHead(){
+ const i=idx(new Date()),n=Math.min(Math.max(i+1,0),30);
+ const s=startD(),e=addD(s,29);
+ $('dayline').textContent=(i<0?`Starts ${nice(s)}`:i>29?'30 days complete':`Day ${n} of 30`)+` · ${nice(s,{day:'numeric',month:'short'})} – ${nice(e,{day:'numeric',month:'short'})}`;
+ $('progbar').style.width=(Math.max(0,Math.min(n,30))/30*100)+'%';
+ if(document.activeElement!==$('mission'))$('mission').value=S.settings.mission||'';
+ if(document.activeElement!==$('target'))$('target').value=S.settings.target||'';
+}
+
+/* today */
+$('energy').innerHTML=[1,2,3,4,5].map(n=>`<button data-k="${n}" aria-pressed="false" aria-label="Energy ${n}">${n}</button>`).join('');
+function renderToday(){
+ const k=key(cur),d=day(k),i=idx(cur);
+ const isT=k===key(new Date());
+ $('dlabel').textContent=(isT?'Today · ':'')+nice(cur)+(i>=0&&i<30?` · day ${i+1}`:'');
+ $('slept').value=d.slept||'';$('woke').value=d.woke||'';
+ $('dw').textContent=(d.dw||0).toFixed(1).replace('.0','');
+ $('note').value=d.note||'';
+ $('move').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!d[b.dataset.k]));
+ $('habits').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!d[b.dataset.k]));
+ $('energy').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',d.energy==b.dataset.k));
+ $('prev').disabled=i<=0;$('next').disabled=i>=29;
+ $('prev').style.opacity=i<=0?.35:1;$('next').style.opacity=i>=29?.35:1;
+}
+function setField(f,v){const k=key(cur);S.days[k]={...day(k),[f]:v,at:Date.now()};saveDay(k);renderWeek();renderGrid()}
+$('slept').addEventListener('change',e=>setField('slept',e.target.value));
+$('woke').addEventListener('change',e=>setField('woke',e.target.value));
+$('note').addEventListener('input',e=>setField('note',e.target.value));
+function stepDW(x){const v=Math.max(0,Math.min(12,(day(key(cur)).dw||0)+x));setField('dw',v);$('dw').textContent=v.toFixed(1).replace('.0','')}
+$('dwm').addEventListener('click',()=>stepDW(-.5));
+$('dwp').addEventListener('click',()=>stepDW(.5));
+for(const g of ['move','habits'])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);setField(b.dataset.k,on)});
+$('energy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=day(key(cur)).energy==b.dataset.k?null:Number(b.dataset.k);setField('energy',v);renderToday()});
+function go(d){cur=d;renderToday();renderWeek();renderGrid()}
+$('prev').addEventListener('click',()=>go(addD(cur,-1)));
+$('next').addEventListener('click',()=>go(addD(cur,1)));
+$('gotoday').addEventListener('click',()=>{let d=new Date();const i=idx(d);if(i<0)d=startD();if(i>29)d=addD(startD(),29);go(d)});
+
+/* week */
+function weekDays(w){const s=addD(startD(),w*7);const n=w===4?2:7;return Array.from({length:n},(_,j)=>addD(s,j))}
+function dots(el,n,t){const m=Math.max(n,t);el.innerHTML=Array.from({length:m},(_,j)=>`<i class="${j<n?'f':''}"></i>`).join('')}
+function renderWeek(){
+ const w=Math.max(0,Math.min(4,Math.floor(idx(cur)/7))),ds=weekDays(w),vs=ds.map(d=>day(key(d)));
+ $('wklabel').textContent=`Week ${w+1}`+(ds.some(d=>key(d)===key(new Date()))?' · this week':'');
+ $('wkdates').textContent=`${nice(ds[0])} – ${nice(ds[ds.length-1])}`;
+ const y=vs.filter(v=>v.yoga).length,p=vs.filter(v=>v.pilates).length,ty=+S.settings.yoga||0,tp=+S.settings.pilates||0;
+ $('yn').textContent=`${y} / ${ty}`;$('pn').textContent=`${p} / ${tp}`;
+ dots($('yd'),y,ty);dots($('pd'),p,tp);
+ $('yok').textContent=y>=ty&&ty?'Target hit':'';$('pok').textContent=p>=tp&&tp?'Target hit':'';
+ const logged=vs.filter(v=>v.at);
+ const dw=logged.length?logged.reduce((a,v)=>a+(v.dw||0),0)/logged.length:null;
+ $('sdw').textContent=dw==null?'–':`${dw.toFixed(1)} h / ${S.settings.goal} h`;
+ $('sph').textContent=`${vs.filter(v=>v.phone).length} / ${ds.length}`;
+ $('ssc').textContent=`${vs.filter(v=>v.noscroll).length} / ${ds.length}`;
+ const wk=vs.map(v=>toMin(v.woke)).filter(v=>v!=null);
+ $('swk').textContent=wk.length?fromMin(wk.reduce((a,b)=>a+b,0)/wk.length):'–';
+ const en=vs.map(v=>v.energy).filter(Boolean);
+ $('sen').textContent=en.length?(en.reduce((a,b)=>a+b,0)/en.length).toFixed(1)+' / 5':'–';
+}
+
+/* grid */
+function score(v){if(!v.at)return 0;let s=0;if(v.woke)s++;if((v.dw||0)>=(+S.settings.goal||0)&&v.dw)s++;if(v.phone)s++;if(v.noscroll)s++;if(v.yoga||v.pilates||v.other)s++;return s}
+function renderGrid(){
+ const t=key(new Date()),c=key(cur);
+ $('grid').innerHTML=Array.from({length:30},(_,i)=>{const d=addD(startD(),i),k=key(d),v=day(k),s=score(v),p=s?18+s*16:0;
+  return `<button data-k="${k}" class="${s>=3?'hi ':''}${k===c?'sel ':''}${k>t?'fut':''}" style="--p:${p}%" aria-label="Day ${i+1}, ${nice(d)}, ${s} of 5 habits"><span>${i+1}</span><small>${d.getDate()}/${d.getMonth()+1}</small><span class="d">${v.yoga?'<i></i>':''}${v.pilates?'<i class="p"></i>':''}</span></button>`}).join('');
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(parse(b.dataset.k));$('today').scrollIntoView({behavior:'smooth',block:'start'})}});
+
+/* reviews */
+function renderReviews(){
+ $('reviews').innerHTML=[0,1,2,3,4].map(w=>{const ds=weekDays(w),r=S.reviews['w'+w]||{};
+  return `<div class="w"><h3>Week ${w+1} · ${esc(nice(ds[0],{day:'numeric',month:'short'}))} – ${esc(nice(ds[ds.length-1],{day:'numeric',month:'short'}))}</h3>
+  <div><label for="win${w}">Biggest win</label><input id="win${w}" data-w="${w}" data-f="win" value="${esc(r.win)}"></div>
+  <div><label for="fix${w}">Fix next week</label><input id="fix${w}" data-w="${w}" data-f="fix" value="${esc(r.fix)}"></div></div>`}).join('');
+}
+$('reviews').addEventListener('input',e=>{const el=e.target;if(!el.dataset.f)return;const k='w'+el.dataset.w;S.reviews[k]={...(S.reviews[k]||{}),[el.dataset.f]:el.value};saveReviews()});
+
+/* audit */
+function renderAudit(){
+ const li=(a,i)=>`<li><span>${esc(a.t)}</span><button data-i="${i}" aria-label="Remove ${esc(a.t)}">×</button></li>`;
+ $('gl').innerHTML=S.audit.map((a,i)=>a.k==='g'?li(a,i):'').join('')||'<li class="mut" style="padding:10px 12px">Nothing yet</li>';
+ $('dl').innerHTML=S.audit.map((a,i)=>a.k==='d'?li(a,i):'').join('')||'<li class="mut" style="padding:10px 12px">Nothing yet</li>';
+}
+$('auditf').addEventListener('submit',e=>{e.preventDefault();const t=$('auditin').value.trim();if(!t)return;S.audit.push({t,k:e.submitter?.dataset.t||'g'});$('auditin').value='';renderAudit();saveAudit()});
+for(const id of ['gl','dl'])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.audit.splice(+b.dataset.i,1);renderAudit();saveAudit()});
+
+/* settings */
+function renderSettings(){$('start').value=S.settings.start;$('goal').value=S.settings.goal;$('yt').value=S.settings.yoga;$('pt').value=S.settings.pilates}
+const setS=(k,v)=>{S.settings[k]=v;saveSettings()};
+$('mission').addEventListener('input',e=>setS('mission',e.target.value));
+$('target').addEventListener('input',e=>setS('target',e.target.value));
+$('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.settings.theme=b.dataset.t;S.settings.accent=null;S.settings.accent2=null;applyTheme();saveSettings()});
+$('accent').addEventListener('input',e=>{S.settings.accent=e.target.value;applyTheme();saveSettings()});
+$('accent2').addEventListener('input',e=>{S.settings.accent2=e.target.value;applyTheme();saveSettings()});
+$('accreset').addEventListener('click',()=>{S.settings.accent=null;applyTheme();saveSettings()});
+$('acc2reset').addEventListener('click',()=>{S.settings.accent2=null;applyTheme();saveSettings()});
+$('start').addEventListener('change',e=>{if(!e.target.value)return;setS('start',e.target.value);renderAll()});
+$('goal').addEventListener('change',e=>{setS('goal',Math.max(0,+e.target.value||0));renderWeek();renderGrid()});
+$('yt').addEventListener('change',e=>{setS('yoga',Math.max(0,Math.round(+e.target.value||0)));renderWeek()});
+$('pt').addEventListener('change',e=>{setS('pilates',Math.max(0,Math.round(+e.target.value||0)));renderWeek()});
+$('copyb').addEventListener('click',async()=>{const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);$('bkmsg').textContent='Backup copied'}catch(e){$('backup').value=j;$('backup').select();$('bkmsg').textContent='Copy the text in the box'}});
+$('restoreb').addEventListener('click',()=>{
+ try{const o=JSON.parse($('backup').value);if(!o||typeof o!=='object'||!o.days)throw 0;
+  S={settings:{...DEF,...(o.settings||{})},days:o.days||{},audit:Array.isArray(o.audit)?o.audit:[],reviews:o.reviews||{}};
+  saveLocal();if(online){saveSettings();saveAudit();saveReviews();Object.keys(S.days).forEach(saveDay)}
+  renderAll();$('bkmsg').textContent='Restored';$('backup').value=''}
+ catch(e){$('bkmsg').textContent='That does not look like a backup'}
+});
+
+function renderAll(){applyTheme();renderHead();renderToday();renderWeek();renderGrid();renderReviews();renderAudit();renderSettings()}
+renderAll();
+setSync('Saved on this device');
+
+/* account sync */
+(async()=>{
+ try{
+  const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+  if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  db=d;uid=id;
+  setSync('Syncing…');
+  const to=setTimeout(()=>setSync('Sync is slow · saved on this device'),10000);
+  const snap=await db.collection('data/users/'+uid).get();
+  clearTimeout(to);
+  online=true;
+  if(snap.docs.length){
+   for(const s of snap.docs){const v=s.data(),n=s.id||'';
+    if(n==='settings')S.settings={...DEF,...v};
+    else if(n==='audit')S.audit=Array.isArray(v.items)?[...v.items]:[];
+    else if(n==='reviews')S.reviews={...v};
+    else if(n.startsWith('d-')){const k=n.slice(2),l=S.days[k];if(!l||!l.at||(v.at||0)>=l.at)S.days[k]={...v};else saveDay(k)}}
+   saveLocal();renderAll();
+  }else if(snap.metadata&&snap.metadata.fromCache===false&&(Object.keys(S.days).length||S.settings.mission)){
+   saveSettings();saveAudit();saveReviews();Object.keys(S.days).forEach(saveDay);
+  }
+  setSync('Saved to your account · syncs across devices');
+ }catch(e){setSync('Saved on this device')}
+})();
+}
+</script>
+</body>
+</html>
